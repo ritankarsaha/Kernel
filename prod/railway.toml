@@ -1,0 +1,17 @@
+# Railway config for the Django web service.
+# In Railway dashboard: New Service → GitHub repo → set Dockerfile path to prod/Dockerfile.backend
+#
+# Celery worker: create a SECOND service in the same Railway project,
+# point it at the same Dockerfile (prod/Dockerfile.backend), and override
+# the start command to:
+#   celery -A config worker --loglevel=info --concurrency=2
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "prod/Dockerfile.backend"
+
+[deploy]
+healthcheckPath = "/admin/"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

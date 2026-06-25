@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend:/app
+    ports:
+      - '8000:8000'
+    # Real credentials live in backend/.env (gitignored, see backend/.env.example).
+    # Only docker-specific dev overrides go here — never commit secrets to this file.
+    env_file:
+      - ./backend/.env
+    environment:
+      DEBUG: 'True'
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    command: npm run dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - '3000:3000'
+    env_file:
+      - ./frontend/.env.local
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      - backend
